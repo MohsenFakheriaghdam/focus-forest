@@ -25,6 +25,10 @@ function unauthenticatedResponse() {
   );
 }
 
+function settingsResponse() {
+  return jsonResponse({ data: { settings: { theme: "system" } } });
+}
+
 function renderRoute(path) {
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   render(
@@ -52,6 +56,7 @@ describe("authentication experience", () => {
     const fetchMock = vi.fn(async (input, options = {}) => {
       const url = String(input);
       if (url.endsWith("/auth/me")) return unauthenticatedResponse();
+      if (url.endsWith("/settings")) return settingsResponse();
       if (url.endsWith("/auth/login") && options.method === "POST") {
         return jsonResponse({ data: { user: authenticatedUser } });
       }
@@ -111,7 +116,9 @@ describe("authentication experience", () => {
       vi.fn(async (input) =>
         String(input).endsWith("/auth/me")
           ? unauthenticatedResponse()
-          : jsonResponse({ data: { user: authenticatedUser } }, 201),
+          : String(input).endsWith("/settings")
+            ? settingsResponse()
+            : jsonResponse({ data: { user: authenticatedUser } }, 201),
       ),
     );
     const user = userEvent.setup();
@@ -131,7 +138,9 @@ describe("authentication experience", () => {
       vi.fn(async (input) =>
         String(input).endsWith("/auth/logout")
           ? jsonResponse({ data: { success: true } })
-          : jsonResponse({ data: { user: authenticatedUser } }),
+          : String(input).endsWith("/settings")
+            ? settingsResponse()
+            : jsonResponse({ data: { user: authenticatedUser } }),
       ),
     );
     const user = userEvent.setup();

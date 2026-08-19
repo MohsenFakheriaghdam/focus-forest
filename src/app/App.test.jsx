@@ -32,10 +32,12 @@ describe("application", () => {
   it("renders an application route after server authentication", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(
-        jsonResponse({
-          data: { user: { id: "user-1", email: "student@example.com" } },
-        }),
+      vi.fn(async (input) =>
+        String(input).endsWith("/settings")
+          ? jsonResponse({ data: { settings: { theme: "system" } } })
+          : jsonResponse({
+              data: { user: { id: "user-1", email: "student@example.com" } },
+            }),
       ),
     );
     renderRoute("/focus");

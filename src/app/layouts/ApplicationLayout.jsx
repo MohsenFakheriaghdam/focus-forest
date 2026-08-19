@@ -3,9 +3,9 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Brand } from "../../components/Brand.jsx";
 import { Badge } from "../../components/ui/Badge.jsx";
 import { Button } from "../../components/ui/Button.jsx";
-import { ThemeControl } from "../../components/ThemeControl.jsx";
 import { authErrorMessage } from "../../features/auth/auth.errors.js";
 import { useCurrentUser, useLogout } from "../../features/auth/auth.queries.js";
+import { SettingsThemeSync } from "../../features/settings/components/SettingsThemeSync.jsx";
 import { useAppShellStore } from "../stores/useAppShellStore.js";
 
 const navigationItems = [
@@ -94,9 +94,7 @@ function SidebarContent({
             {authErrorMessage(logoutError)}
           </p>
         ) : null}
-        <div className="my-4 border-t border-border" />
-        <ThemeControl />
-        <p className="mt-3 text-small text-muted">Your identity is verified by the server session.</p>
+        <p className="mt-3 text-small text-muted">Theme and study preferences are managed in Settings.</p>
       </div>
     </>
   );
@@ -146,6 +144,7 @@ export function ApplicationLayout() {
 
   return (
     <div className="min-h-svh bg-background text-foreground lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <SettingsThemeSync />
       {mobileNavigationOpen ? (
         <button
           aria-label="Close navigation"
@@ -197,7 +196,7 @@ export function ApplicationLayout() {
             Menu
           </Button>
           <span className="text-sm font-semibold">Focus Forest</span>
-          <ThemeControl compact />
+          <span className="grid size-10 place-items-center rounded-xl border border-border bg-surface text-xs font-bold text-primary-strong" aria-hidden="true">FF</span>
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-10 lg:py-12">
           <Outlet />

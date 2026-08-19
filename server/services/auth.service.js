@@ -34,7 +34,7 @@ async function createSession(database, userId, sessionTtlMs) {
   return { token, expiresAt };
 }
 
-export function createAuthService({ db, sessionTtlMs }) {
+export function createAuthService({ db, initializeSettings, sessionTtlMs }) {
   async function cleanupExpiredSessions(now = new Date()) {
     return db
       .delete(sessions)
@@ -43,7 +43,7 @@ export function createAuthService({ db, sessionTtlMs }) {
   }
 
   return {
-    async register({ email, password }) {
+    async register({ email, password, timezone }) {
       const passwordHash = await hashPassword(password);
       await cleanupExpiredSessions();
 
@@ -53,6 +53,7 @@ export function createAuthService({ db, sessionTtlMs }) {
             .insert(users)
             .values({ email, passwordHash })
             .returning(publicUserFields);
+          await initializeSettings(transaction, user.id, timezone);
           const session = await createSession(transaction, user.id, sessionTtlMs);
 
           return { user: toPublicUser(user), session };

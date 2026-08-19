@@ -9,6 +9,7 @@ import { useCurrentUser, useRegister } from "../auth.queries.js";
 import { safeAuthDestination } from "../auth.redirect.js";
 import { AuthCard } from "../components/AuthCard.jsx";
 import { AuthErrorState, AuthLoadingState } from "../components/AuthGateState.jsx";
+import { detectBrowserTimezone } from "../../settings/settings.timezones.js";
 
 export function RegisterPage() {
   const location = useLocation();
@@ -38,7 +39,11 @@ export function RegisterPage() {
     }
 
     try {
-      await registerMutation.mutateAsync({ email: parsed.data.email, password: parsed.data.password });
+      await registerMutation.mutateAsync({
+        email: parsed.data.email,
+        password: parsed.data.password,
+        timezone: detectBrowserTimezone(),
+      });
       navigate(destination, { replace: true });
     } catch {
       // The mutation error is rendered below using a safe, centralized message.

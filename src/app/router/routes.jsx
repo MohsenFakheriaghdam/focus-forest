@@ -6,6 +6,7 @@ import { RegisterPage } from "../../features/auth/pages/RegisterPage.jsx";
 import { HomePage } from "../../features/foundation/pages/HomePage.jsx";
 import { NotFoundPage } from "../../features/foundation/pages/NotFoundPage.jsx";
 import { ProtectedRoute } from "./ProtectedRoute.jsx";
+import { SettingsPage } from "../../features/settings/pages/SettingsPage.jsx";
 
 const applicationPages = {
   dashboard: {
@@ -43,11 +44,6 @@ const applicationPages = {
     description: "The future home for daily, weekly, monthly, and yearly focus targets.",
     phase: "Phase 11",
   },
-  settings: {
-    title: "Settings",
-    description: "The future home for profile, timezone, theme, and notification preferences.",
-    phase: "Phase 3",
-  },
 };
 
 export const appRoutes = [
@@ -64,10 +60,13 @@ export const appRoutes = [
     children: [
       {
         element: <ApplicationLayout />,
-        children: Object.entries(applicationPages).map(([path, page]) => ({
-          path: `/${path}`,
-          element: <AppPlaceholderPage {...page} />,
-        })),
+        children: [
+          ...Object.entries(applicationPages).map(([path, page]) => ({
+            path: `/${path}`,
+            element: <AppPlaceholderPage {...page} />,
+          })),
+          { path: "/settings", element: <SettingsPage /> },
+        ],
       },
     ],
   },

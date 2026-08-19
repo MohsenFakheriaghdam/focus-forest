@@ -1,24 +1,46 @@
-import { endOfDay, format, isValid, parseISO, startOfDay } from "date-fns";
+import { DEFAULT_SETTINGS } from "../../shared/settings.js";
 
 /**
- * Date objects represent instants. Calendar grouping currently uses the browser's
- * local timezone; later user-timezone work must stay behind this utility boundary.
+ * Date objects represent instants. User-facing formatting must pass through this
+ * boundary so the persisted timezone and controlled formats remain authoritative.
  */
 export function toDate(value) {
-  const date = typeof value === "string" ? parseISO(value) : new Date(value);
-  if (!isValid(date)) throw new RangeError("Invalid date value");
+  const date = value instanceof Date ? new Date(value) : new Date(value);
+  if (Number.isNaN(date.getTime())) throw new RangeError("Invalid date value");
   return date;
 }
 
-export function toLocalDateKey(value) {
-  return format(toDate(value), "yyyy-MM-dd");
+function dateParts(value, timezone) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(toDate(value));
+
+  return Object.fromEntries(parts.map((part) => [part.type, part.value]));
 }
 
-export function formatDisplayDate(value) {
-  return format(toDate(value), "MMM d, yyyy");
+export function toDateKey(value, timezone = DEFAULT_SETTINGS.timezone) {
+  const { day, month, year } = dateParts(value, timezone);
+  return `${year}-${month}-${day}`;
 }
 
-export function getLocalDayRange(value) {
-  const date = toDate(value);
-  return { start: startOfDay(date), end: endOfDay(date) };
+export function formatUserDate(value, settings = DEFAULT_SETTINGS) {
+  const { day, month, year } = dateParts(value, settings.timezone);
+  const formats = {
+    "YYYY-MM-DD": `${year}-${month}-${day}`,
+    "DD/MM/YYYY": `${day}/${month}/${year}`,
+    "MM/DD/YYYY": `${month}/${day}/${year}`,
+  };
+  return formats[settings.dateFormat];
+}
+
+export function formatUserTime(value, settings = DEFAULT_SETTINGS) {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: settings.timezone,
+    hour: "2-digit",
+    minute: "2-digit",
+    ...(settings.timeFormat === "12h" ? { hour12: true } : { hourCycle: "h23" }),
+  }).format(toDate(value));
 }

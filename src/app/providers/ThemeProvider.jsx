@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { THEMES, THEME_STORAGE_KEY, ThemeContext } from "./theme.js";
 
 function isTheme(value) {
@@ -29,6 +29,9 @@ export function ThemeProvider({ children, initialTheme }) {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     return resolveTheme(initialTheme ?? readInitialTheme(), mediaQuery);
   });
+  const setTheme = useCallback((nextTheme) => {
+    if (isTheme(nextTheme)) setThemeState(nextTheme);
+  }, []);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -57,13 +60,9 @@ export function ThemeProvider({ children, initialTheme }) {
     () => ({
       theme,
       resolvedTheme,
-      setTheme: (nextTheme) => {
-        if (isTheme(nextTheme)) {
-          setThemeState(nextTheme);
-        }
-      },
+      setTheme,
     }),
-    [resolvedTheme, theme],
+    [resolvedTheme, setTheme, theme],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

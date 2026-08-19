@@ -4,6 +4,8 @@ import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import Fastify from "fastify";
 import { createDatabase } from "../db/client.js";
+import { settingsRoutes } from "../features/settings/settings.routes.js";
+import { createSettingsService } from "../features/settings/settings.service.js";
 import { authPlugin } from "../plugins/auth.plugin.js";
 import { authRoutes } from "../routes/auth.routes.js";
 import { createAuthService } from "../services/auth.service.js";
@@ -18,8 +20,10 @@ export async function buildApp({ config, database } = {}) {
     logger: config.nodeEnv !== "test",
     trustProxy: config.isProduction,
   });
+  const settingsService = createSettingsService({ db: databaseConnection.db });
   const authService = createAuthService({
     db: databaseConnection.db,
+    initializeSettings: settingsService.createDefaults,
     sessionTtlMs: config.sessionTtlMs,
   });
 
@@ -66,6 +70,10 @@ export async function buildApp({ config, database } = {}) {
     authService,
     config,
     prefix: "/api/auth",
+  });
+  await app.register(settingsRoutes, {
+    prefix: "/api/settings",
+    settingsService,
   });
 
   app.get("/api/health", async () => ({ data: { status: "ok" } }));
