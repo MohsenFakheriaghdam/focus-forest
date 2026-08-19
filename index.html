@@ -1,10 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-theme-preference="system">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>focus-forest</title>
+    <meta
+      name="description"
+      content="Focus Forest is a calm foundation for focused work and study tracking."
+    />
+    <script>
+      (() => {
+        const storageKey = "focus-forest.theme";
+        let preference = "system";
+
+        try {
+          const storedPreference = window.localStorage.getItem(storageKey);
+          if (["light", "dark", "system"].includes(storedPreference)) {
+            preference = storedPreference;
+          }
+        } catch {
+          // The application can still use the system theme without storage access.
+        }
+
+        const resolvedTheme =
+          preference === "system"
+            ? window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : preference;
+
+        document.documentElement.dataset.theme = resolvedTheme;
+        document.documentElement.dataset.themePreference = preference;
+        document.documentElement.style.colorScheme = resolvedTheme;
+      })();
+    </script>
+    <title>Focus Forest</title>
   </head>
   <body>
     <div id="root"></div>
