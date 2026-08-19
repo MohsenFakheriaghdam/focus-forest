@@ -15,17 +15,22 @@ function createMatchMedia(matches = false) {
   }));
 }
 
-Object.defineProperty(window, "matchMedia", {
-  configurable: true,
-  value: createMatchMedia(),
-  writable: true,
-});
+if (typeof window !== "undefined") {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    value: createMatchMedia(),
+    writable: true,
+  });
+}
 
 afterEach(() => {
-  cleanup();
-  window.localStorage.clear();
-  document.documentElement.dataset.theme = "light";
-  document.documentElement.dataset.themePreference = "system";
-  document.documentElement.style.colorScheme = "";
+  if (typeof window !== "undefined") {
+    cleanup();
+    window.localStorage.clear();
+    document.documentElement.dataset.theme = "light";
+    document.documentElement.dataset.themePreference = "system";
+    document.documentElement.style.colorScheme = "";
+  }
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

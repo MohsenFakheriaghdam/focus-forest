@@ -1,15 +1,22 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { ACCESS_STATE } from "./accessState.js";
+import { useCurrentUser } from "../../features/auth/auth.queries.js";
+import { AuthErrorState, AuthLoadingState } from "../../features/auth/components/AuthGateState.jsx";
 
-export function ProtectedRoute({
-  access = ACCESS_STATE.UNCONFIGURED,
-  redirectTo = "/login",
-  children,
-}) {
+export function ProtectedRoute({ children }) {
   const location = useLocation();
+  const currentUser = useCurrentUser();
 
-  if (access === ACCESS_STATE.DENIED) {
-    return <Navigate to={redirectTo} replace state={{ from: location.pathname }} />;
+  if (currentUser.isPending) return <AuthLoadingState />;
+  if (currentUser.isError) return <AuthErrorState onRetry={() => currentUser.refetch()} />;
+
+  if (!currentUser.data) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: `${location.pathname}${location.search}` }}
+      />
+    );
   }
 
   return children ?? <Outlet />;

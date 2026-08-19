@@ -1,9 +1,16 @@
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AppErrorBoundary } from "./AppErrorBoundary.jsx";
 import { AppProviders } from "./providers/AppProviders.jsx";
 import { appRoutes } from "./router/routes.jsx";
+
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    headers: { "content-type": "application/json" },
+    status,
+  });
+}
 
 function renderRoute(path) {
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
@@ -17,16 +24,23 @@ function renderRoute(path) {
 }
 
 describe("application", () => {
-  it("renders the Focus Forest home foundation", () => {
+  it("renders the Focus Forest public home", () => {
     renderRoute("/");
     expect(screen.getByRole("heading", { name: /a calmer place/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /explore the foundation/i })).toHaveAttribute("href", "/dashboard");
   });
 
-  it("renders the expected application route inside the app shell", () => {
+  it("renders an application route after server authentication", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        jsonResponse({
+          data: { user: { id: "user-1", email: "student@example.com" } },
+        }),
+      ),
+    );
     renderRoute("/focus");
-    expect(screen.getByRole("heading", { name: "Focus" })).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Application navigation" })).toBeInTheDocument();
-    expect(screen.getByText(/no focus functionality yet/i)).toBeInTheDocument();
+
+    expect(await screen.findByRole("heading", { name: "Focus" })).toBeInTheDocument();
+    expect(screen.getAllByText("student@example.com")).toHaveLength(2);
   });
 });

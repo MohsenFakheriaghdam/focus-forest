@@ -1,7 +1,8 @@
 import { ApplicationLayout } from "../layouts/ApplicationLayout.jsx";
 import { PublicLayout } from "../layouts/PublicLayout.jsx";
 import { AppPlaceholderPage } from "../../features/foundation/pages/AppPlaceholderPage.jsx";
-import { AuthPlaceholderPage } from "../../features/foundation/pages/AuthPlaceholderPage.jsx";
+import { LoginPage } from "../../features/auth/pages/LoginPage.jsx";
+import { RegisterPage } from "../../features/auth/pages/RegisterPage.jsx";
 import { HomePage } from "../../features/foundation/pages/HomePage.jsx";
 import { NotFoundPage } from "../../features/foundation/pages/NotFoundPage.jsx";
 import { ProtectedRoute } from "./ProtectedRoute.jsx";
@@ -54,8 +55,8 @@ export const appRoutes = [
     element: <PublicLayout />,
     children: [
       { path: "/", element: <HomePage /> },
-      { path: "/login", element: <AuthPlaceholderPage mode="login" /> },
-      { path: "/register", element: <AuthPlaceholderPage mode="register" /> },
+      { path: "/login", element: <LoginPage /> },
+      { path: "/register", element: <RegisterPage /> },
     ],
   },
   {

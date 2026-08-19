@@ -15,7 +15,7 @@ export function HomePage() {
         <div className="pointer-events-none absolute inset-0 bg-hero-grid opacity-60" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:px-8 lg:py-28">
           <div className="max-w-2xl">
-            <Badge>Phase 1 · Foundation</Badge>
+            <Badge>Secure account foundation</Badge>
             <h1 className="mt-6 text-balance text-4xl font-bold tracking-[-0.04em] text-foreground sm:text-5xl lg:text-6xl">
               A calmer place to turn attention into progress.
             </h1>
@@ -24,13 +24,13 @@ export function HomePage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link className="inline-flex min-h-12 items-center rounded-xl bg-primary px-5 text-base font-semibold text-primary-foreground shadow-sm hover:bg-primary-strong" to="/dashboard">
-                Explore the foundation
+                Open your workspace
               </Link>
               <Link className="inline-flex min-h-12 items-center rounded-xl border border-border bg-surface px-5 text-base font-semibold text-foreground hover:bg-surface-muted" to="/login">
-                View auth boundary
+                Log in securely
               </Link>
             </div>
-            <p className="mt-4 text-small text-muted">No product data or focus functionality is simulated in this phase.</p>
+            <p className="mt-4 text-small text-muted">Secure accounts are live. Focus and analytics features remain intentionally absent.</p>
           </div>
 
           <Card className="relative overflow-hidden p-0 shadow-soft" aria-label="Focus Forest architecture preview">
@@ -62,7 +62,7 @@ export function HomePage() {
           <p className="text-label text-primary">Built deliberately</p>
           <h2 className="mt-2 text-page-title" id="foundation-heading">The groundwork is visible, the features are not invented.</h2>
           <p className="mt-3 text-body text-muted">
-            Routing, themes, responsive layouts, server-state boundaries, and accessible interface primitives are ready for the product phases that follow.
+            Routing, themes, secure cookie sessions, responsive layouts, and accessible interface primitives are ready for the product phases that follow.
           </p>
         </div>
       </section>

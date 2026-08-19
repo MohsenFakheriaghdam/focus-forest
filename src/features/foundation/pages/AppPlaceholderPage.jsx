@@ -25,7 +25,7 @@ export function AppPlaceholderPage({ description, phase, title }) {
           <ul className="mt-4 space-y-3 text-sm leading-6 text-muted">
             <li className="flex gap-3"><span className="text-success" aria-hidden="true">✓</span>Responsive application shell</li>
             <li className="flex gap-3"><span className="text-success" aria-hidden="true">✓</span>Persistent theme preference</li>
-            <li className="flex gap-3"><span className="text-success" aria-hidden="true">✓</span>Protected-route integration point</li>
+            <li className="flex gap-3"><span className="text-success" aria-hidden="true">✓</span>Server-verified route protection</li>
             <li className="flex gap-3"><span className="text-success" aria-hidden="true">✓</span>Loading, empty, and error patterns</li>
           </ul>
         </Card>

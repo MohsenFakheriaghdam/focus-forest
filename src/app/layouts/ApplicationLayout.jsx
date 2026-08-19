@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Brand } from "../../components/Brand.jsx";
 import { Badge } from "../../components/ui/Badge.jsx";
 import { Button } from "../../components/ui/Button.jsx";
 import { ThemeControl } from "../../components/ThemeControl.jsx";
+import { authErrorMessage } from "../../features/auth/auth.errors.js";
+import { useCurrentUser, useLogout } from "../../features/auth/auth.queries.js";
 import { useAppShellStore } from "../stores/useAppShellStore.js";
 
 const navigationItems = [
@@ -43,7 +45,16 @@ function AppNavigation({ onNavigate }) {
   );
 }
 
-function SidebarContent({ closeButtonRef, onClose, onNavigate, showCloseButton = false }) {
+function SidebarContent({
+  closeButtonRef,
+  currentUser,
+  logoutError,
+  logoutPending,
+  onClose,
+  onLogout,
+  onNavigate,
+  showCloseButton = false,
+}) {
   return (
     <>
       <div className="flex items-center justify-between px-2">
@@ -62,14 +73,30 @@ function SidebarContent({ closeButtonRef, onClose, onNavigate, showCloseButton =
       </div>
 
       <div className="mt-7 px-2">
-        <Badge>Foundation preview</Badge>
+        <Badge variant="success">Signed in</Badge>
       </div>
       <div className="mt-5 min-h-0 flex-1 overflow-y-auto">
         <AppNavigation onNavigate={onNavigate} />
       </div>
       <div className="border-t border-border px-2 pt-4">
+        <p className="truncate text-sm font-semibold text-foreground">{currentUser?.email}</p>
+        <Button
+          className="mt-2 w-full"
+          disabled={logoutPending}
+          onClick={onLogout}
+          size="sm"
+          variant="secondary"
+        >
+          {logoutPending ? "Logging out…" : "Log out"}
+        </Button>
+        {logoutError ? (
+          <p className="mt-2 text-small text-danger" role="alert">
+            {authErrorMessage(logoutError)}
+          </p>
+        ) : null}
+        <div className="my-4 border-t border-border" />
         <ThemeControl />
-        <p className="mt-3 text-small text-muted">Product features begin in later phases.</p>
+        <p className="mt-3 text-small text-muted">Your identity is verified by the server session.</p>
       </div>
     </>
   );
@@ -77,8 +104,11 @@ function SidebarContent({ closeButtonRef, onClose, onNavigate, showCloseButton =
 
 export function ApplicationLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
   const closeButtonRef = useRef(null);
   const menuButtonRef = useRef(null);
+  const currentUser = useCurrentUser();
+  const logoutMutation = useLogout();
   const mobileNavigationOpen = useAppShellStore((state) => state.mobileNavigationOpen);
   const closeMobileNavigation = useAppShellStore((state) => state.closeMobileNavigation);
   const toggleMobileNavigation = useAppShellStore((state) => state.toggleMobileNavigation);
@@ -87,6 +117,15 @@ export function ApplicationLayout() {
     closeMobileNavigation();
     window.requestAnimationFrame(() => menuButtonRef.current?.focus());
   }, [closeMobileNavigation]);
+
+  const handleLogout = async () => {
+    try {
+      await logoutMutation.mutateAsync();
+      navigate("/login", { replace: true });
+    } catch {
+      // The authenticated shell keeps the user in place and renders a safe error.
+    }
+  };
 
   useEffect(() => {
     closeMobileNavigation();
@@ -126,14 +165,23 @@ export function ApplicationLayout() {
       >
         <SidebarContent
           closeButtonRef={closeButtonRef}
+          currentUser={currentUser.data}
+          logoutError={logoutMutation.error}
+          logoutPending={logoutMutation.isPending}
           onClose={handleCloseNavigation}
+          onLogout={handleLogout}
           onNavigate={handleCloseNavigation}
           showCloseButton
         />
       </aside>
 
       <aside className="hidden min-h-svh flex-col border-r border-border bg-surface px-4 py-5 lg:flex">
-        <SidebarContent />
+        <SidebarContent
+          currentUser={currentUser.data}
+          logoutError={logoutMutation.error}
+          logoutPending={logoutMutation.isPending}
+          onLogout={handleLogout}
+        />
       </aside>
 
       <div className="min-w-0">

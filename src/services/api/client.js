@@ -28,12 +28,13 @@ async function readResponseBody(response) {
 }
 
 function normalizeError(response, body) {
-  const serverMessage = body && typeof body === "object" ? body.message : null;
-  const serverCode = body && typeof body === "object" ? body.code : null;
+  const errorBody = body?.error && typeof body.error === "object" ? body.error : body;
+  const serverMessage = errorBody && typeof errorBody === "object" ? errorBody.message : null;
+  const serverCode = errorBody && typeof errorBody === "object" ? errorBody.code : null;
 
   return new ApiError(serverMessage || "The request could not be completed.", {
     code: serverCode || `HTTP_${response.status}`,
-    details: body && typeof body === "object" ? body.details : undefined,
+    details: errorBody && typeof errorBody === "object" ? errorBody.details : undefined,
     status: response.status,
   });
 }
@@ -44,6 +45,7 @@ export async function apiRequest(path, options = {}) {
   const response = await fetch(buildUrl(path), {
     ...requestOptions,
     body: isFormData || typeof body === "string" ? body : body ? JSON.stringify(body) : undefined,
+    credentials: requestOptions.credentials ?? "include",
     headers: {
       Accept: "application/json",
       ...(!isFormData && body ? { "Content-Type": "application/json" } : {}),
