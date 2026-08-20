@@ -7,6 +7,8 @@ import { HomePage } from "../../features/foundation/pages/HomePage.jsx";
 import { NotFoundPage } from "../../features/foundation/pages/NotFoundPage.jsx";
 import { ProtectedRoute } from "./ProtectedRoute.jsx";
 import { SettingsPage } from "../../features/settings/pages/SettingsPage.jsx";
+import { SubjectsPage } from "../../features/subjects/pages/SubjectsPage.jsx";
+import { TasksPage } from "../../features/tasks/pages/TasksPage.jsx";
 
 const applicationPages = {
   dashboard: {
@@ -18,16 +20,6 @@ const applicationPages = {
     title: "Focus",
     description: "The future home for reliable stopwatch, countdown, custom, and Pomodoro sessions.",
     phase: "Phases 6–8",
-  },
-  subjects: {
-    title: "Subjects",
-    description: "The future home for organizing areas of study and focused work.",
-    phase: "Phase 4",
-  },
-  tasks: {
-    title: "Tasks",
-    description: "The future home for subject-based work with priorities and focus estimates.",
-    phase: "Phase 5",
   },
   activity: {
     title: "Activity",
@@ -65,6 +57,8 @@ export const appRoutes = [
             path: `/${path}`,
             element: <AppPlaceholderPage {...page} />,
           })),
+          { path: "/subjects", element: <SubjectsPage /> },
+          { path: "/tasks", element: <TasksPage /> },
           { path: "/settings", element: <SettingsPage /> },
         ],
       },

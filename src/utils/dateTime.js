@@ -44,3 +44,15 @@ export function formatUserTime(value, settings = DEFAULT_SETTINGS) {
     ...(settings.timeFormat === "12h" ? { hour12: true } : { hourCycle: "h23" }),
   }).format(toDate(value));
 }
+
+export function formatCalendarDate(value, dateFormat = DEFAULT_SETTINGS.dateFormat) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) throw new RangeError("Invalid calendar date value");
+  const [, year, month, day] = match;
+  const formats = {
+    "YYYY-MM-DD": `${year}-${month}-${day}`,
+    "DD/MM/YYYY": `${day}/${month}/${year}`,
+    "MM/DD/YYYY": `${month}/${day}/${year}`,
+  };
+  return formats[dateFormat];
+}

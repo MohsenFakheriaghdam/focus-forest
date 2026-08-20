@@ -6,6 +6,10 @@ import Fastify from "fastify";
 import { createDatabase } from "../db/client.js";
 import { settingsRoutes } from "../features/settings/settings.routes.js";
 import { createSettingsService } from "../features/settings/settings.service.js";
+import { subjectsRoutes } from "../features/subjects/subjects.routes.js";
+import { createSubjectsService } from "../features/subjects/subjects.service.js";
+import { tasksRoutes } from "../features/tasks/tasks.routes.js";
+import { createTasksService } from "../features/tasks/tasks.service.js";
 import { authPlugin } from "../plugins/auth.plugin.js";
 import { authRoutes } from "../routes/auth.routes.js";
 import { createAuthService } from "../services/auth.service.js";
@@ -21,6 +25,8 @@ export async function buildApp({ config, database } = {}) {
     trustProxy: config.isProduction,
   });
   const settingsService = createSettingsService({ db: databaseConnection.db });
+  const subjectsService = createSubjectsService({ db: databaseConnection.db });
+  const tasksService = createTasksService({ db: databaseConnection.db });
   const authService = createAuthService({
     db: databaseConnection.db,
     initializeSettings: settingsService.createDefaults,
@@ -74,6 +80,14 @@ export async function buildApp({ config, database } = {}) {
   await app.register(settingsRoutes, {
     prefix: "/api/settings",
     settingsService,
+  });
+  await app.register(subjectsRoutes, {
+    prefix: "/api/subjects",
+    subjectsService,
+  });
+  await app.register(tasksRoutes, {
+    prefix: "/api/tasks",
+    tasksService,
   });
 
   app.get("/api/health", async () => ({ data: { status: "ok" } }));

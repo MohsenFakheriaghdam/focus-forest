@@ -15,6 +15,13 @@
       "when": 1787177964266,
       "tag": "0001_simple_skreet",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1787212396337,
+      "tag": "0002_odd_skaar",
+      "breakpoints": true
     }
   ]
 }

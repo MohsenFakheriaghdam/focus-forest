@@ -1,6 +1,6 @@
 # Focus Forest
 
-Focus Forest is a calm, study-focused productivity application. The current repository contains the Phase 3 foundation: secure authentication plus durable, per-user appearance, timezone, date/time, study-target, and future timer-default settings. Product features such as subjects, timers, sessions, goals, and analytics are intentionally not implemented yet.
+Focus Forest is a calm, study-focused productivity application. The current repository contains the Phase 4 foundation: secure authentication, durable user settings, and complete per-user subject and task management. Timers, focus sessions, goals, and analytics are intentionally not implemented yet.
 
 ## Technology stack
 
@@ -41,7 +41,7 @@ Copy `.env.example` to `.env`, replace the sample database password, and ensure 
 
 ## Database setup and migrations
 
-The database contains `users`, `sessions`, and the one-to-one `user_settings` table. Drizzle migration files are committed under `server/db/migrations`. New registrations create the user, default settings, and session atomically; the Phase 3 migration also backfills defaults for users created before the settings table existed.
+The database contains `users`, `sessions`, `user_settings`, `subjects`, and `tasks`. Drizzle migration files are committed under `server/db/migrations`. New registrations create the user, default settings, and session atomically; later migrations add the user-owned domain tables with reproducible indexes, constraints, and foreign keys.
 
 ```sh
 npm run db:generate # Generate a migration after an approved schema change
@@ -71,7 +71,7 @@ npm run lint            # Run ESLint
 npm run test            # Run frontend and backend Vitest suites
 npm run test:client     # Run frontend tests
 npm run test:server     # Run isolated backend tests
-npm run test:e2e        # Run complete authentication and settings flows in Playwright
+npm run test:e2e        # Run authentication, settings, subjects, and tasks flows in Playwright
 npm run test:watch      # Run Vitest in watch mode
 npm run test:ci         # Run the CI-friendly Vitest command
 npm run build           # Create the production frontend build
@@ -114,6 +114,18 @@ Backend tests and the E2E test server use a fresh in-memory PGlite database and 
 - The Settings page uses TanStack Query for server state. It includes loading, dirty, validation, saving, saved, reset-confirmation, and safe error states.
 - Reset to defaults updates the existing settings record and does not touch the account or authentication session.
 
+## Subjects and tasks
+
+- Subjects support create, read, edit, archive, restore, and permanent deletion through `/api/subjects`.
+- Subject names are trimmed and case-insensitively unique per user, never globally unique.
+- Subject list responses include task counts using a constant number of queries rather than one request/query per card.
+- A subject with any task cannot be permanently deleted. Tasks must first be reassigned or deleted; the restrictive foreign key reinforces this decision against races.
+- Tasks may be unassigned or connected to one of the authenticated user's subjects. Cross-user subject assignment is rejected by the backend.
+- Tasks support active, completed, and archived states with explicit complete, reopen, archive, and restore actions. Completion and archive timestamps are database-constrained.
+- Active tasks can be reordered persistently with accessible Up/Down controls and one atomic `/api/tasks/reorder` operation. Drag-and-drop is intentionally not required.
+- Task lists support status, subject, priority, and exact due-date filters. Due dates are calendar dates and do not schedule reminders.
+- All subject/task reads and writes derive ownership exclusively from the authenticated server session.
+
 ## Environment configuration
 
 | Variable | Purpose | Example |
@@ -138,19 +150,23 @@ src/                   React application
   components/          Shared accessible UI primitives
   features/auth/       Authentication API, queries, forms, and UI states
   features/settings/   Settings API, queries, form, theme sync, and formatting
+  features/subjects/   Subject API, queries, cards, forms, dialogs, and page
+  features/tasks/      Task API, queries, cards, forms, dialogs, and page
   features/foundation/ Honest placeholders for later product phases
 server/
   app/                 Fastify composition
   config/              Validated server environment
   db/                  Drizzle schema, migrations, and maintenance scripts
   features/settings/   Authenticated settings routes and business logic
+  features/subjects/   Subject routes and ownership-aware business logic
+  features/tasks/      Task routes, transitions, filtering, and ordering logic
   plugins/             Reusable authentication middleware
   routes/              HTTP route definitions
   services/            Authentication and password business logic
   test/                PGlite integration tests and E2E test server
   utils/               Safe errors and session token helpers
-shared/                 Cross-runtime authentication and settings contracts
-e2e/                    Playwright authentication and settings journeys
+shared/                 Cross-runtime authentication, settings, subject, and task contracts
+e2e/                    Playwright authentication, settings, and domain journeys
 ```
 
 ## Theme and date conventions
@@ -159,4 +175,4 @@ The application supports `light`, `dark`, and `system` themes. Before authentica
 
 ## Current scope
 
-The dashboard and all later-phase product routes remain explicit placeholders. Settings store targets and future timer defaults only; they do not calculate progress or implement a timer, sessions, notifications, goals, statistics, or analytics.
+The dashboard and all later-phase product routes remain explicit placeholders. Subjects and tasks do not create focus sessions or calculate progress. No timer, Pomodoro engine, session history, reminders, notifications, goals, statistics, or analytics are present.
