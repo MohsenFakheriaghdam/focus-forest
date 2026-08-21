@@ -2,6 +2,8 @@
 
 Focus Forest is a calm, study-focused productivity application. The current repository contains the Phase 4 foundation: secure authentication, durable user settings, and complete per-user subject and task management. Timers, focus sessions, goals, and analytics are intentionally not implemented yet.
 
+<img width="1904" height="884" alt="Screenshot 2026-08-21 at 3 06 08 PM" src="https://github.com/user-attachments/assets/5e0601d6-89e2-4533-955b-0cbfca78733c" />
+
 ## Technology stack
 
 Frontend:
